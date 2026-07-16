@@ -246,26 +246,50 @@ namespace autoriza_correo
                 printDocument1.Print();
                 printDocument1.Dispose();
 
-                string pdfpattern = @"c:\\Reportes\document.pdf";
-                string pdf = "";
+                string pdfpattern = @"c:\Reportes\document.pdf";
+                //string pdf = "";
+                // 1. ESPERAR A QUE EL ARCHIVO EXISTA Y DEJE DE ESTAR BLOQUEADO
+                int timeout = 0;
+                while (!File.Exists(pdfpattern) || IsFileLocked(new FileInfo(pdfpattern)))
+                {
+                    System.Threading.Thread.Sleep(500); // Espera medio segundo
+                    timeout++;
+                    if (timeout > 20) // Si pasa más de 10 segundos, rompe el bucle para evitar congelamientos
+                        break;
+                }
+
+                // 2. PROCEDER CON LA COPIA (Ya no creamos un archivo en blanco con File.Create)
+                string ano = Convert.ToDateTime(fecha).Year.ToString();
+                string pdf = @"\\gabira1\OrdenCompra\OC_" + ano + "\\oc_" + orden + ".pdf";
+
+                if (File.Exists(pdf))
+                    File.Delete(pdf);
+
+                if (File.Exists(pdfpattern))
+                {
+                    File.Copy(pdfpattern, pdf, true);
+
+                    // Opcional: Elimina el patrón original para que la siguiente iteración empiece limpia
+                    try { File.Delete(pdfpattern); } catch { }
+                }
+                else
+                {
+                    MessageBox.Show("La impresora PDF tardó demasiado o no generó el archivo.");
+                }
 
                 //if (thisConnection.ConnectionString.Contains("189.206.160.206"))
                 //pdf = @"c:\\Reportes\oc_" + orden + ".pdf";
                 //else
                 //pdf = @"c:\\Reportes\OrdenCompra\oc_" + orden + ".pdf";
 
-                string ano = Convert.ToDateTime(fecha).Year.ToString();
+                //if (!File.Exists(pdfpattern))
+                //{
+                //    using (FileStream fs = File.Create(pdfpattern)) { }
+                //}
+                //if (File.Exists(pdf))
+                //    File.Delete(pdf);
 
-                pdf = @"\\gabira1\OrdenCompra\OC_" + ano + "\\oc_" + orden + ".pdf";
-
-                if (!File.Exists(pdfpattern))
-                {
-                    using (FileStream fs = File.Create(pdfpattern)) { }
-                }
-                if (File.Exists(pdf))
-                    File.Delete(pdf);
-
-                File.Copy(pdfpattern, pdf, true);
+                //File.Copy(pdfpattern, pdf, true);
 
                 //SACAR CORREO ELECTRONICO DEL PROVEEDOR Y QUIEN ELABORO
                 string correos = "";
@@ -487,6 +511,23 @@ namespace autoriza_correo
             }
             dataGridView1.Rows.Clear();
             carga_datos();
+        }
+
+        private bool IsFileLocked(FileInfo file)
+        {
+            try
+            {
+                using (FileStream stream = file.Open(FileMode.Open, FileAccess.Read, FileShare.None))
+                {
+                    stream.Close();
+                }
+            }
+            catch (IOException)
+            {
+                // El archivo está siendo usado por otro proceso (Foxit imprimiendo)
+                return true;
+            }
+            return false;
         }
 
         public void datoselaboro()
