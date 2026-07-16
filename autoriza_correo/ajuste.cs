@@ -24,7 +24,7 @@ namespace autoriza_correo
 
         private void btnPrimero_Click(object sender, EventArgs e)
         {
-            
+
             thisConnection.Open();
             adapter1 = new SqlDataAdapter("select ent_folio, emp_clave, sum(sald_cantidad) AS cantidad, lote_ras, '' AS entrada, '' AS diferencia " +
                 "FROM tb_det_salida_lote " +
@@ -92,9 +92,14 @@ namespace autoriza_correo
                     cmnd1.ExecuteNonQuery();
                     cmnd1.Dispose();
                 }
-                
+
             }
             thisConnection.Close();
+        }
+
+        private void ajuste_Load(object sender, EventArgs e)
+        {
+
         }
     }
 }

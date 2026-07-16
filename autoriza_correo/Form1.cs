@@ -25,10 +25,11 @@ namespace autoriza_correo
 
         DataSet ordenes = new DataSet();
         DataSet ordenes2 = new DataSet();
+        DataTable OCEnviadas = new DataTable();
 
         DataTable dtLimpiar = new DataTable();
 
-        int x = 0;
+        int x = 0, NoConse = 0;
         string query = "";
 
         string orden = "";//
@@ -57,7 +58,7 @@ namespace autoriza_correo
         string cfdi_desc = "";//
         string pago_desc = "";//
         string tipo_desc = "";//
-        
+
         string solicitante = "";//
         string requisicion = "";//
         string elaboro = "";//
@@ -89,7 +90,7 @@ namespace autoriza_correo
 
         private DataTable dtFacturas = new DataTable();
         private DataTable dtPedimentos = new DataTable();
-        
+
         public Form1()
         {
             InitializeComponent();
@@ -97,6 +98,8 @@ namespace autoriza_correo
             carga_datos();
 
             timer1.Start();
+            OCEnviadas.Columns.Add("Conse", typeof(Int32));
+            OCEnviadas.Columns.Add("Info", typeof(String));
         }
 
         public void carga_datos()
@@ -108,7 +111,7 @@ namespace autoriza_correo
                 "B.tipo, B.pago, B.direcciones, B.retiva_oc, B.retisr_oc, B.cedular_oc, A.factura_oc, A.liquidacion FROM tb_mstr_ordencompra A JOIN tb_oc_cfdi B " +
                 "ON A.numero_oc = B.numero_oc " +
                 "WHERE A.aut_oc = '1' AND A.status_oc = 'A' AND B.correo in ('0', '2') AND A.fecha_oc >= '01/05/2025' AND A.elaboro_oc in ('Alma Valadez', 'GRACE GONZALEZ', 'KARLA BRAVO', 'MIRIAM CASTILLO', " +
-                "'KARLA RUTH ESPINOSA', 'JESSICA SANCHEZ ZAVALA', 'TANIA LAGUNA', 'DENISE SOLIS', 'GLORIA JUAREZ', 'MARIA DEL SOCORRO RIVERA', 'SEBASTIAN', "+
+                "'KARLA RUTH ESPINOSA', 'JESSICA SANCHEZ ZAVALA', 'TANIA LAGUNA', 'DENISE SOLIS', 'GLORIA JUAREZ', 'MARIA DEL SOCORRO RIVERA', 'SEBASTIAN', " +
                 "'JOSE ANTONIO HERNANDEZ ACOSTA', 'REYNA MEDINA RAMIREZ', 'CLAUDIA MORENO DEL VILLAR', 'PATRICIA VAZQUEZ', 'CRISTINA GOMEZ TOLENTINO', 'ISABEL SANCHEZ', 'ARELI ROCHA', " +
                 "'JOSE EMILIO LEDESMA VARGAS', 'LLUVIA RAMIREZ', 'BRENDA BERENICE BALANDRAN MARTINEZ', 'MONICA HIDALGO RAMIREZ', 'JOSE LUIS SALDAÑA PADILLA') AND A.cveprov_oc not in ('01', '1328') /*AND A.nombrecu_oc not in ('MATERIAL DE EMPAQUE')*/ and [UsuLogin] is not null " +
                 "ORDER BY A.numero_oc", thisConnection);
@@ -159,7 +162,7 @@ namespace autoriza_correo
                 //            ry["cfdi"].ToString().Trim(), ry["tipo"].ToString().Trim(), ry["pago"].ToString().Trim(), ry["direcciones"].ToString().Trim(),
                 //            ry["retiva_oc"].ToString().Trim(), ry["retisr_oc"].ToString().Trim(), ry["cedular_oc"].ToString().Trim(), ry["factura_oc"].ToString().Trim(), ry["liquidacion"].ToString().Trim());
                 //}
-                
+
             }
             //dataGridView1.DataSource = ordenes.Tables["maestro"];
             thisConnection.Close();
@@ -261,7 +264,7 @@ namespace autoriza_correo
                 }
                 if (File.Exists(pdf))
                     File.Delete(pdf);
-                
+
                 File.Copy(pdfpattern, pdf, true);
 
                 //SACAR CORREO ELECTRONICO DEL PROVEEDOR Y QUIEN ELABORO
@@ -310,7 +313,7 @@ namespace autoriza_correo
                     usuari_elaboro = "lluvia@grupou.mx";
                     contra_elaboro = "AFG89*PERGhj89$AS1";
                     if (correos == "")
-                    { 
+                    {
                         correos = "lluvia@grupou.mx";
                     }
                 }
@@ -351,15 +354,15 @@ namespace autoriza_correo
 
                         //message.To.Clear();
                         //message.To.Add(new MailAddress("aescamilla@mrlucky.com.mx"));
-                        //message.Bcc.Add(new MailAddress("aescamilla@mrlucky.com.mx"));
+                        message.Bcc.Add(new MailAddress("ricardo.cortes@mrlucky.com.mx"));
                         message.CC.Add(new MailAddress(correo_elaboro));
                         if (correo_elaboro.Contains("enfermeria.gab"))
                         {
                             message.CC.Add(new MailAddress("staff_she@mrlucky.com.mx"));
                         }
                         //string body = "<html><body><p>Buen día</p><p>Adjunto encontrará la orden de compra " + orden + ".</p><p>Gracias</p><p>Atentamente</p><p>" + elaboro + "</p><p>Si ya recibió la orden favor de hacer caso omiso al correo</p></body></html>";
-                        //string body = "<html><body><p>Buen día</p><p>Adjunto encontrará la orden de compra " + orden + ". Agradeceremos envíe acuse de recibo y estimación de fecha de entrega</p><p>Atentamente</p><p>" + elaboro + "</p><p>Si ya recibió la orden favor de hacer caso omiso al correo</p></body></html>";
-                        string body = "<html><body><p>Buen día</p><p>Adjunto encontrará la orden de compra " + orden + " </p></body></html>";
+                        string body = "<html><body><p>Buen día</p><p>Adjunto encontrará la orden de compra " + orden + ". Agradeceremos envíe acuse de recibo y estimación de fecha de entrega</p><p>Atentamente</p><p>" + elaboro + "</p><p>Si ya recibió la orden favor de hacer caso omiso al correo</p></body></html>";
+                        //string body = "<html><body><p>Buen día</p><p>Adjunto encontrará la orden de compra " + orden + " </p></body></html>";
                         message.IsBodyHtml = true;
                         message.SubjectEncoding = System.Text.Encoding.UTF8;
                         message.BodyEncoding = System.Text.Encoding.UTF8;
@@ -383,9 +386,11 @@ namespace autoriza_correo
 
                         message.From = new MailAddress(correo_elaboro);
                         message.To.Add(new MailAddress(correo_elaboro));
-                        if (elaboro == "JOSE ANTONIO HERNANDEZ ACOSTA" || elaboro == "DENISE SOLIS")
-                            message.CC.Add("auxcomprasira@mrlucky.com.mx");
-                        message.Bcc.Add(new MailAddress("aescamilla@mrlucky.com.mx"));
+                        //if (elaboro == "JOSE ANTONIO HERNANDEZ ACOSTA" || elaboro == "DENISE SOLIS")
+                        //    message.CC.Add("auxcomprasira@mrlucky.com.mx");
+                        if (elaboro == "JOSE ANTONIO HERNANDEZ ACOSTA") // || elaboro == "DENISE SOLIS")
+                            message.CC.Add("admin.compras@mrlucky.com.mx");
+                        message.Bcc.Add(new MailAddress("ricardo.cortes@mrlucky.com.mx"));
                         string body = "<html><body><p><h2>El Proveedor " + proveedor + "(" + prov + ")" + " no tiene correo electronico</h2></p><p>Hola buen dia</p><p>Se envia la orden de compra " + orden + " para pedido de material.</p><p>Gracias</p><p>Atentamente</p><p>" + elaboro + "</p><p>Si ya recibió la orden favor de hacer caso omiso al correo</p></body></html>";
                         message.IsBodyHtml = true;
                         message.SubjectEncoding = System.Text.Encoding.UTF8;
@@ -405,7 +410,7 @@ namespace autoriza_correo
                     }
                 }
 
-                
+
                 cmnd1 = thisConnection.CreateCommand();
                 cmnd1.CommandText = "UPDATE tb_oc_cfdi SET correo = '1' WHERE numero_oc = '" + orden + "'";
                 cmnd1.ExecuteNonQuery();
@@ -468,9 +473,18 @@ namespace autoriza_correo
 
                 counter = 1;
                 hoja_nueva = false;
-                
+
             }
-            LblMsg.Text = "Total Ordenes Enviadas: " +  dataGridView1.Rows.Count.ToString("#,##0") + "   a las " + System.DateTime.Now; 
+            LblMsg.Text = "Total Ordenes Enviadas: " + dataGridView1.Rows.Count.ToString("#,##0") + "   a las " + System.DateTime.Now;
+            if (dataGridView1.Rows.Count > 0)
+            {
+                NoConse++;
+                OCEnviadas.Rows.Add(NoConse, LblMsg.Text);
+                DataView vista = OCEnviadas.DefaultView;
+                vista.Sort = "Conse ASC";
+                OCEnviadas = vista.ToTable();
+                dataGridView2.DataSource = OCEnviadas;
+            }
             dataGridView1.Rows.Clear();
             carga_datos();
         }
@@ -1178,7 +1192,7 @@ namespace autoriza_correo
             string CadenaFechaRece = "";
             if (factura != "ALMACEN" && factura != "EXTERNO")
             {
-                if(factura == "MATERIAP")
+                if (factura == "MATERIAP")
                 {
                     g.DrawString("MATERIA PRIMA", fuente1, brsh, 130, 44);
                     g.DrawString(grado, fuente1, brsh, 10, 240);
@@ -1189,7 +1203,7 @@ namespace autoriza_correo
                     }
                     g.DrawString(t_o_t_g.ToString("###,###,##0.00"), fuente1, brsh, posicion2(t_o_t_g.ToString("###,###,##0.00")), 235);
                 }
-                    
+
                 else
                     g.DrawString("PRODUCTO TERMINADO", fuente1, brsh, 130, 44);
 
@@ -1198,7 +1212,7 @@ namespace autoriza_correo
 
                 CadenaFechaReco = con.ConsultarFechaRecoleccion(int.Parse(orden));
                 CadenaFechaRece = con.ConsultarFechaRecepcion(int.Parse(orden));
-                
+
                 if (dtFacturas.Rows.Count > 0)
                 {
                     foreach (DataRow dr in dtFacturas.Rows)
@@ -1274,7 +1288,7 @@ namespace autoriza_correo
                         //    g.DrawString(Convert.ToDecimal(cantidad).ToString("###,###,###,##0.00"), fuente2, brsh, posicion2(Convert.ToDecimal(cantidad).ToString("###,###,###,##0.00")), top);//cantidad
                         //}
                         //else
-                            g.DrawString(Convert.ToDecimal(rw["cantidad_oc"].ToString()).ToString("###,###,###,##0.00"), fuente2, brsh, posicion2(Convert.ToDecimal(rw["cantidad_oc"].ToString()).ToString("###,###,###,##0.00")), top);//cantidad
+                        g.DrawString(Convert.ToDecimal(rw["cantidad_oc"].ToString()).ToString("###,###,###,##0.00"), fuente2, brsh, posicion2(Convert.ToDecimal(rw["cantidad_oc"].ToString()).ToString("###,###,###,##0.00")), top);//cantidad
 
                         g.DrawString(rw["unidad_oc"].ToString(), fuente2, brsh, 33, top);//unidad
                         des = rw["nomprod_oc"].ToString().Trim();
@@ -1706,8 +1720,8 @@ namespace autoriza_correo
                 //ordenes.Tables.Add(dt_orden);
             }
 
-            
-            
+
+
 
             //DATOS SAT
             g.DrawString("DATOS DE FACTURACION:", fuente2, brsh, 50, 216);
@@ -1730,7 +1744,7 @@ namespace autoriza_correo
                 string signo = "$";
                 if (moneda == "E" && (factura == "EXTERNO" || factura == "ALMACEN"))
                     signo = "€";
-                
+
                 if (descuento == "")
                 {
                     desc_importe = "0.00";
@@ -1747,7 +1761,7 @@ namespace autoriza_correo
 
                 g.DrawString("Ret ISR ", fuente1, brsh, 155, 235);//retencion ISR
                 g.DrawString(signo + " " + Convert.ToDecimal(retisr).ToString("###,##0.0000"), fuente1, brsh, posicion5(Convert.ToDecimal(retisr).ToString("###,##0.0000")), 235);//iva
-                
+
                 g.DrawString("Cedular ", fuente1, brsh, 155, 240);//Cedular
                 g.DrawString(signo + " " + Convert.ToDecimal(cedula).ToString("###,##0.0000"), fuente1, brsh, posicion5(Convert.ToDecimal(cedula).ToString("###,##0.0000")), 240);//iva
 
@@ -1764,7 +1778,7 @@ namespace autoriza_correo
                 //    signo = "€";
                 //g.DrawString("I.V.A. 16%", fuente1, brsh, 155, 235);//iva
                 //g.DrawString(signo + " " + Convert.ToDecimal(iva).ToString("###,##0.0000"), fuente1, brsh, posicion5(Convert.ToDecimal(iva).ToString("###,##0.0000")), 235);//iva
-                
+
                 //if (descuento == "")
                 //{
                 //    desc_importe = "0.00";
@@ -1772,7 +1786,7 @@ namespace autoriza_correo
                 //}
                 //g.DrawString("Desc " + descuento + "%", fuente1, brsh, 155, 240);//descuento
                 //g.DrawString(signo + " " + Convert.ToDecimal(desc_importe).ToString("###,##0.0000"), fuente1, brsh, posicion5(Convert.ToDecimal(desc_importe).ToString("###,##0.0000")), 240);//descuento
-                
+
 
                 //g.DrawString("Total     ", fuente1, brsh, 155, 245);//total
                 //g.DrawString(signo + " " + Convert.ToDecimal(ieps).ToString("###,##0.0000"), fuente1, brsh, posicion5(Convert.ToDecimal(ieps).ToString("###,##0.0000")), 225);//ieps
@@ -1789,7 +1803,7 @@ namespace autoriza_correo
                 else
                     g.DrawString("U.S.D.", fuente1, brsh, 165, 245);
 
-                
+
             }
 
             //string[] DATOS;
@@ -1888,7 +1902,7 @@ namespace autoriza_correo
 
                     thisConnection.Open();
                     cmnd1 = thisConnection.CreateCommand();
-                    if(grado == "GRADO1")
+                    if (grado == "GRADO1")
                         cmnd1.CommandText = "SELECT hrp_recibo FROM tb_hist_recepcion WHERE hrp_numoc = '" + orden + "'";
                     else
                         cmnd1.CommandText = "SELECT hrp_recibo FROM tb_hist_recepcion WHERE hrp_numoc_g2 = '" + orden + "'";
@@ -1938,7 +1952,7 @@ namespace autoriza_correo
                         g.DrawString(cad.TrimStart(','), fuente1, brsh, 50, renrec);
 
                     }
-                    
+
                 }
                 else //traer las liquidaciones
                 {
@@ -1951,7 +1965,7 @@ namespace autoriza_correo
                     {
                         while (reader1.Read())
                         {
-                            if(contador <= 7)
+                            if (contador <= 7)
                                 linea1 += reader1["liq"].ToString().Trim() + ",";
                             else if (contador > 7 && contador <= 14)
                                 linea2 += reader1["liq"].ToString().Trim() + ",";
@@ -1966,9 +1980,9 @@ namespace autoriza_correo
                     thisConnection.Close();
 
                     g.DrawString(linea1, fuente6, brsh, 20, 259);
-                    if(linea2 != "")
+                    if (linea2 != "")
                         g.DrawString(linea2, fuente6, brsh, 20, 262);
-                    if(linea3 != "")
+                    if (linea3 != "")
                         g.DrawString(linea3, fuente6, brsh, 20, 265);
                 }
 
@@ -2001,7 +2015,7 @@ namespace autoriza_correo
                     g.DrawString(linea3, fuente6, brsh, 20, 265);
                 }
             }
-            
+
 
 
         }
@@ -2039,7 +2053,7 @@ namespace autoriza_correo
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Mensaje no enviado");   
+                MessageBox.Show("Mensaje no enviado");
             }
         }
 
@@ -2059,8 +2073,8 @@ namespace autoriza_correo
             adapter1.Fill(ordenes2, "detalle");//AND A.numero_oc = '196457' AND A.fecha_oc < '16/03/2023'
 
             string pdf = "";
-            
-            foreach(DataRow rt in ordenes2.Tables["maestro"].Rows)
+
+            foreach (DataRow rt in ordenes2.Tables["maestro"].Rows)
             {
                 string fecha_oc_data = Convert.ToDateTime(rt["fecha_oc"].ToString().Trim()).Year.ToString();
                 //pdf = @"\\gabira1\OrdenCompra\OC_" + fecha_oc_data + "\\oc_" + rt["numero_oc"].ToString().Trim() + ".pdf";
@@ -2073,7 +2087,7 @@ namespace autoriza_correo
                     //borrar renglon de maestro2
                     foreach (DataRow rt2 in ordenes2.Tables["maestro2"].Select("numero_oc = '" + rt["numero_oc"] + "'"))
                     {
-                        
+
                         rt2.Delete();
                         rt2.AcceptChanges();
                     }
@@ -2331,7 +2345,7 @@ namespace autoriza_correo
                 hoja_nueva2 = false;
             }
 
-            
+
             e.Graphics.PageUnit = GraphicsUnit.Millimeter;
             Graphics g = e.Graphics;
             SolidBrush brsh = new SolidBrush(Color.Black);
@@ -2625,7 +2639,7 @@ namespace autoriza_correo
                 g.DrawString(signo + " " + Convert.ToDecimal(ieps).ToString("###,##0.0000"), fuente1, brsh, posicion5(Convert.ToDecimal(ieps).ToString("###,##0.0000")), 210);//ieps
                 g.DrawString(signo + " " + Convert.ToDecimal(subtotal).ToString("###,##0.0000"), fuente1, brsh, posicion5(Convert.ToDecimal(subtotal).ToString("###,##0.0000")), 215);//subtotal
                 g.DrawString(signo + " " + Convert.ToDecimal(total).ToString("###,##0.0000"), fuente1, brsh, posicion5(Convert.ToDecimal(total).ToString("###,##0.0000")), 245);//total
-                
+
                 if (moneda == "P")
                     g.DrawString("M.N.", fuente1, brsh, 165, 245);
                 else if (moneda == "D")
@@ -2746,6 +2760,11 @@ namespace autoriza_correo
             }
         }
 
+        private void Form1_Load(object sender, EventArgs e)
+        {
+
+        }
+
         private void button2_Click(object sender, EventArgs e)
         {
             ajuste dlg = new ajuste();
@@ -2784,7 +2803,7 @@ namespace autoriza_correo
                 //cb.SetTextMatrix(380, 673);//TIPO DE ENTRADA
                 //cb.ShowText(DDL_Linea.SelectedItem.ToString());
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
             }
         }
