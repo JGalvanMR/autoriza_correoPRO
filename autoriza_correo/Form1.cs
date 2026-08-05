@@ -372,7 +372,7 @@ namespace autoriza_correo
                         smtp.Credentials = new System.Net.NetworkCredential(usuari_elaboro, contra_elaboro);
                         smtp.Port = 587;
                         if (elaboro == "LLUVIA RAMIREZ")
-                            smtp.Host = "mail.grupou.mx";
+                            smtp.Host = "mail.grupou.mx"; //smtp.office365.com
                         else
                         {
                             smtp.Host = "mail1.mrlucky.com.mx";
