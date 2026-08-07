@@ -171,6 +171,7 @@ namespace autoriza_correo
         private void button1_Click(object sender, EventArgs e)
         {
             int nReg = 0;
+            string CadOdeC = "", OrdenEnv = "";
 
             foreach (DataRow rt in ordenes.Tables["maestro"].Rows)
             {
@@ -239,14 +240,20 @@ namespace autoriza_correo
                 else
                     pago_desc = "TRANSFERENCIA";
 
+                CadOdeC += orden.Trim() + ",";
+                OrdenEnv = orden.Trim() + " Prov: " + prov.Trim() + " " + proveedor.Trim() + " Aurotizo: " + autorizo.Trim() + " " + fecha_autorizo + " " +
+                           " Elab. " + elaboro.Trim() + " Sol: " + solicitante.Trim() ;
                 datoscfdimetodo();
                 datoselaboro();
 
+                string pdfpattern = @"c:\\Reportes\document.pdf";
+                if (File.Exists(pdfpattern))
+                    File.Delete(pdfpattern);
                 printDocument1.PrinterSettings.PrinterName = "Foxit Reader PDF Printer";
                 printDocument1.Print();
                 printDocument1.Dispose();
 
-                string pdfpattern = @"c:\\Reportes\document.pdf";
+                //string pdfpattern = @"c:\\Reportes\document.pdf";
                 string pdf = "";
 
                 //if (thisConnection.ConnectionString.Contains("189.206.160.206"))
@@ -266,6 +273,7 @@ namespace autoriza_correo
                     File.Delete(pdf);
 
                 File.Copy(pdfpattern, pdf, true);
+                OrdenEnv += " Archivo Enviado: " + pdf; 
 
                 //SACAR CORREO ELECTRONICO DEL PROVEEDOR Y QUIEN ELABORO
                 string correos = "";
@@ -415,8 +423,14 @@ namespace autoriza_correo
                 cmnd1.CommandText = "UPDATE tb_oc_cfdi SET correo = '1' WHERE numero_oc = '" + orden + "'";
                 cmnd1.ExecuteNonQuery();
                 cmnd1.Dispose();
-
+                OrdenEnv += " Enviado a: " + correo_elaboro.Trim() + " " + correos;
                 thisConnection.Close();
+                string filelog = "C:\\SisEmpWeb\\eventlog.txt";
+                using (StreamWriter sw = File.AppendText(filelog))
+                {
+                    sw.WriteLine("Envio de Orndes de Compra x Correo" + " " + DateTime.Now.ToLongDateString() + " " + DateTime.Now.ToShortTimeString() + " " + OrdenEnv );
+                    sw.Close();
+                }
 
                 //LIMPIAR CONTROLES
                 orden = "";//
@@ -473,9 +487,10 @@ namespace autoriza_correo
 
                 counter = 1;
                 hoja_nueva = false;
+                OrdenEnv = "";
 
             }
-            LblMsg.Text = "Total Ordenes Enviadas: " + dataGridView1.Rows.Count.ToString("#,##0") + "   a las " + System.DateTime.Now;
+            LblMsg.Text = "Total Ordenes Enviadas: " + dataGridView1.Rows.Count.ToString("#,##0") + "   a las " + System.DateTime.Now +" " + CadOdeC;
             if (dataGridView1.Rows.Count > 0)
             {
                 NoConse++;
