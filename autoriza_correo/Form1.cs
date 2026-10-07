@@ -17,7 +17,7 @@ namespace autoriza_correo
     public partial class Form1 : Form
     {
         Consultas con = new Consultas();
-        SqlConnection thisConnection = new SqlConnection("Data Source= GABIRASQL;Initial Catalog=GAB_Irapuato;Connect Timeout=130;User ID=sa; Password = Gabira2026$; MultipleActiveResultSets=True");
+        SqlConnection thisConnection = new SqlConnection("Data Source= tcp:189.206.160.206,2352;Initial Catalog=GAB_Irapuato;Connect Timeout=130;User ID=sa; Password = Gabira2026$; MultipleActiveResultSets=True");
         SqlDataReader reader1, reader2;
         SqlCommand cmnd2;
         SqlCommand cmnd1;
@@ -241,7 +241,7 @@ namespace autoriza_correo
                     pago_desc = "TRANSFERENCIA";
 
                 CadOdeC += orden.Trim() + ",";
-                OrdenEnv = orden.Trim() + " Prov: " + prov.Trim() + " " + proveedor.Trim() + " Aurotizo: " + autorizo.Trim() + " " + fecha_autorizo + " " +
+                OrdenEnv = "OC " + orden.Trim() + " Prov: " + prov.Trim() + " " + proveedor.Trim() + " Aurotizo: " + autorizo.Trim() + " " + fecha_autorizo + " " +
                            " Elab. " + elaboro.Trim() + " Sol: " + solicitante.Trim() ;
                 datoscfdimetodo();
                 datoselaboro();
@@ -316,13 +316,15 @@ namespace autoriza_correo
 
                 if (elaboro == "LLUVIA RAMIREZ")
                 {
-                    correo_elaboro = "lluvia@grupou.mx";
+                    correo_elaboro = "lluvia@grupou.net"; //lluvia@grupou.mx
                     //usuari_elaboro = "ordenescompra@grupou.mx";
-                    usuari_elaboro = "lluvia@grupou.mx";
-                    contra_elaboro = "AFG89*PERGhj89$AS1";
+                    usuari_elaboro = "lluvia@grupou.net";
+                    contra_elaboro = "AFG89*PERGhj89$AS1"; //AFG89*PERGhj89$AS1
+                    //usuari_elaboro = "sistemas@mrlucky.com.mx";
+                    //contra_elaboro = "Sistem@s2026$";
                     if (correos == "")
                     {
-                        correos = "lluvia@grupou.mx";
+                        correos = "lluvia@grupou.net";
                     }
                 }
 
@@ -380,7 +382,13 @@ namespace autoriza_correo
                         smtp.Credentials = new System.Net.NetworkCredential(usuari_elaboro, contra_elaboro);
                         smtp.Port = 587;
                         if (elaboro == "LLUVIA RAMIREZ")
-                            smtp.Host = "mail.grupou.mx"; //smtp.office365.com
+                        {
+                            smtp.Host = "mail.grupou.net"; //smtp.office365.com
+                            //smtp.Host = "outlook.office365.com";
+                            //smtp.UseDefaultCredentials = false;
+                            //smtp.Host = "mail1.mrlucky.com.mx";
+                            //smtp.EnableSsl = true;
+                        }
                         else
                         {
                             smtp.Host = "mail1.mrlucky.com.mx";
@@ -428,7 +436,7 @@ namespace autoriza_correo
                 string filelog = "C:\\SisEmpWeb\\eventlog.txt";
                 using (StreamWriter sw = File.AppendText(filelog))
                 {
-                    sw.WriteLine("Envio de Orndes de Compra x Correo" + " " + DateTime.Now.ToLongDateString() + " " + DateTime.Now.ToShortTimeString() + " " + OrdenEnv );
+                    sw.WriteLine("Envio de Ordenes de Compra x Correo" + " " + DateTime.Now.ToLongDateString() + " " + DateTime.Now.ToShortTimeString() + " " + OrdenEnv );
                     sw.Close();
                 }
 
