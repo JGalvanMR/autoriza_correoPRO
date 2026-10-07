@@ -168,6 +168,45 @@ namespace autoriza_correo
             thisConnection.Close();
         }
 
+        // La impresora PDF escribe de forma asíncrona: el archivo puede seguir bloqueado
+        // un momento después de Print(), por lo que se reintenta antes de rendirse.
+        private static void EliminarArchivoConReintentos(string ruta)
+        {
+            for (int intento = 0; ; intento++)
+            {
+                try
+                {
+                    if (File.Exists(ruta))
+                        File.Delete(ruta);
+                    return;
+                }
+                catch (IOException)
+                {
+                    if (intento >= 30) throw;
+                    System.Threading.Thread.Sleep(500);
+                }
+            }
+        }
+
+        // Espera a que la impresora termine de generar el PDF (nuevo y sin bloqueo).
+        private static void EsperarPdfListo(string ruta, DateTime desde)
+        {
+            for (int intento = 0; intento < 60; intento++)
+            {
+                System.Threading.Thread.Sleep(500);
+                if (!File.Exists(ruta) || File.GetLastWriteTime(ruta) < desde)
+                    continue;
+                try
+                {
+                    using (FileStream fs = new FileStream(ruta, FileMode.Open, FileAccess.Read, FileShare.None))
+                    {
+                        if (fs.Length > 0) return;
+                    }
+                }
+                catch (IOException) { }
+            }
+        }
+
         private void button1_Click(object sender, EventArgs e)
         {
             int nReg = 0;
@@ -247,11 +286,12 @@ namespace autoriza_correo
                 datoselaboro();
 
                 string pdfpattern = @"c:\\Reportes\document.pdf";
-                if (File.Exists(pdfpattern))
-                    File.Delete(pdfpattern);
+                EliminarArchivoConReintentos(pdfpattern);
+                DateTime inicioImpresion = DateTime.Now;
                 printDocument1.PrinterSettings.PrinterName = "Foxit Reader PDF Printer";
                 printDocument1.Print();
                 printDocument1.Dispose();
+                EsperarPdfListo(pdfpattern, inicioImpresion);
 
                 //string pdfpattern = @"c:\\Reportes\document.pdf";
                 string pdf = "";
